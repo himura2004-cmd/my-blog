@@ -87,6 +87,19 @@
   .prose li {
     @apply my-2 pl-1 marker:text-sub;
   }
+  /* 체크리스트(- [ ])는 글머리 기호 대신 체크박스만 보여 줍니다. */
+  .prose ul:has(> li > input[type='checkbox']) {
+    @apply list-none rounded-2xl bg-surface px-6 py-4;
+  }
+  .prose li:has(> input[type='checkbox']) {
+    @apply relative pl-8;
+  }
+  .prose li > input[type='checkbox'] {
+    @apply absolute top-[0.45em] left-0 size-[1.1em] appearance-none rounded-md border-2 border-[#8b98a8] bg-white;
+  }
+  .prose li > input[type='checkbox']:checked {
+    @apply border-brand bg-brand;
+  }
   .prose blockquote {
     @apply my-8 rounded-2xl bg-surface px-6 py-5;
   }
