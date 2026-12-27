@@ -1,10 +1,12 @@
 /** 블로그 이름, 주소, 메뉴, 계산기 목록은 모두 이 파일에서 바꿉니다. */
 export const SITE = {
-  /** 배포 후 실제 주소로 바꾸세요. 사이트맵, RSS, OG 태그에 쓰입니다. (끝에 / 없이) */
-  url: 'https://example.pages.dev',
+  /** 사이트맵, RSS, OG 태그에 쓰입니다. 도메인을 바꾸면 함께 바꾸세요. (끝에 / 없이) */
+  url: 'https://my-blog-3hj.pages.dev',
   title: '차곡차곡 머니노트',
   description: '미국 ETF, 연금, 절세를 직접 공부하고 계산해 보며 정리하는 1인 경제 블로그입니다.',
   author: '운영자',
+  /** 문의·개인정보처리방침 페이지에 공개됩니다. */
+  email: 'himura2004@gmail.com',
   ogImage: '/og-default.png',
 };
 
@@ -33,6 +35,13 @@ export const NAV = [
   { label: '홈', href: '/' },
   ...CATEGORY_SLUGS.map((slug) => ({ label: CATEGORIES[slug].name, href: `/category/${slug}` })),
   { label: '금융 계산기', href: '/calculators' },
+];
+
+/** 푸터에 표시되는 안내 페이지 */
+export const FOOTER_LINKS = [
+  { label: '소개', href: '/about' },
+  { label: '문의', href: '/contact' },
+  { label: '개인정보처리방침', href: '/privacy' },
 ];
 
 /** href가 없으면 '준비 중' 카드로 표시됩니다. */

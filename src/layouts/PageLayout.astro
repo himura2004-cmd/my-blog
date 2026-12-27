@@ -1,0 +1,19 @@
+---
+/** 소개, 문의, 개인정보처리방침처럼 글이 아닌 안내 페이지용 레이아웃 */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="container-page pt-12 sm:pt-20">
+    <h1 class="text-[32px] font-extrabold tracking-tight text-ink sm:text-[44px]">{title}</h1>
+    <div class="prose mt-8 max-w-[720px]">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

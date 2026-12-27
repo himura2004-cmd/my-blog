@@ -32,4 +32,4 @@ GitHub 저장소를 연결하고 다음과 같이 설정합니다.
 - 출력 폴더: `dist`
 - Node 버전: `.node-version` 파일에서 자동으로 읽습니다.
 
-첫 배포 전에 `src/config.ts`의 `url`을 실제 주소로 바꾸세요.
+도메인을 바꾸면 `src/config.ts`의 `url`도 함께 바꾸세요.

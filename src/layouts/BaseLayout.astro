@@ -1,6 +1,6 @@
 ---
 import '@/styles/global.css';
-import { CATEGORIES, NAV, SITE } from '@/config';
+import { FOOTER_LINKS, NAV, SITE } from '@/config';
 
 interface Props {
   title?: string;
@@ -157,12 +157,12 @@ const jsonLd = article
         </p>
         <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2">
           <span>© {new Date().getFullYear()} {SITE.author}</span>
-          <a href="/rss.xml" class="hover:text-ink hover:underline">RSS</a>
           {
-            Object.entries(CATEGORIES).map(([slug, { name }]) => (
-              <a href={`/category/${slug}`} class="hover:text-ink hover:underline">{name}</a>
+            FOOTER_LINKS.map(({ label, href }) => (
+              <a href={href} class="hover:text-ink hover:underline">{label}</a>
             ))
           }
+          <a href="/rss.xml" class="hover:text-ink hover:underline">RSS</a>
         </p>
       </div>
     </footer>
