@@ -1,0 +1,24 @@
+---
+/**
+ * 애드센스 광고 자리. 지금은 HTML 주석만 출력되어 화면에 아무것도 보이지 않습니다.
+ *
+ * 승인 후 켜는 방법
+ *  1. 아래 SLOTS에 광고 단위 ID를, data-ad-client에 게시자 ID를 넣습니다.
+ *  2. 아래쪽 HTML 주석 기호를 지웁니다.
+ *  3. src/layouts/BaseLayout.astro의 애드센스 스크립트 주석을 풉니다.
+ */
+interface Props {
+  position: 'middle' | 'bottom';
+}
+const { position } = Astro.props;
+const SLOTS = { middle: '0000000000', bottom: '0000000000' };
+const slotId = SLOTS[position];
+---
+
+<Fragment set:html={`<!-- 광고 자리: ${position} (${slotId}) -->`} />
+<!--
+<div class="ad-slot">
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot={slotId} data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+-->

@@ -1,0 +1,23 @@
+---
+/**
+ * 렌더링된 본문을 받아
+ *  - 표를 가로 스크롤 영역으로 감싸고
+ *  - 가운데 소제목(h2) 바로 앞에 중간 광고 자리를 넣습니다.
+ * .md와 .mdx에 똑같이 적용됩니다.
+ */
+import AdSlot from './AdSlot.astro';
+
+const html = (await Astro.slots.render('default'))
+  .replace(/<table/g, '<div class="table-wrap" role="region" aria-label="비교표" tabindex="0"><table')
+  .replace(/<\/table>/g, '</table></div>');
+
+// 각주 영역이 자동으로 만드는 제목은 제외합니다.
+const headings = [...html.matchAll(/<h2(?![^>]*footnote-label)[\s>]/g)].map((m) => m.index);
+const splitAt = headings.length >= 2 ? headings[Math.floor(headings.length / 2)]! : html.length;
+---
+
+<div class="prose">
+  <Fragment set:html={html.slice(0, splitAt)} />
+  {splitAt < html.length && <AdSlot position="middle" />}
+  <Fragment set:html={html.slice(splitAt)} />
+</div>

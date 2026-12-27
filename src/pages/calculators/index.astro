@@ -1,0 +1,15 @@
+---
+import CalculatorCards from '@/components/CalculatorCards.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const description = '적립식 투자, 연금 세액공제, 양도소득세를 간단히 계산해 볼 수 있는 도구 모음입니다.';
+---
+
+<BaseLayout title="금융 계산기" description={description}>
+  <div class="container-page pt-12 sm:pt-20">
+    <h1 class="text-[32px] font-extrabold tracking-tight text-ink sm:text-[44px]">금융 계산기</h1>
+    <p class="mt-3 mb-10 text-lg leading-relaxed text-sub">{description}</p>
+    <h2 class="sr-only">계산기 목록</h2>
+    <CalculatorCards />
+  </div>
+</BaseLayout>

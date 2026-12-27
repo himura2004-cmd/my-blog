@@ -1,0 +1,137 @@
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --color-ink: #191f28;
+  --color-body: #333d4b;
+  --color-sub: #5f6b7a;
+  --color-line: #e5e8eb;
+  --color-surface: #f6f7f9;
+  --color-brand: #1b64da;
+  --color-brand-soft: #e8f1fd;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-body antialiased;
+    /* 한글이 단어 중간에서 끊기지 않게 합니다. */
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    * {
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1080px] px-5 sm:px-8;
+  }
+
+  /* ---------- 마크다운 본문 ---------- */
+  .prose {
+    @apply text-[17px] leading-[1.85] text-body sm:text-lg sm:leading-[1.85];
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose p,
+  .prose ul,
+  .prose ol {
+    margin-block: 1.35em;
+  }
+  .prose h2 {
+    @apply mt-16 mb-5 scroll-mt-32 text-2xl leading-snug font-bold tracking-tight text-ink sm:text-[28px];
+  }
+  .prose h3 {
+    @apply mt-11 mb-3 scroll-mt-32 text-xl leading-snug font-bold tracking-tight text-ink sm:text-[22px];
+  }
+  .prose h4 {
+    @apply mt-8 mb-2 scroll-mt-32 font-bold text-ink;
+  }
+  .prose strong {
+    @apply font-bold text-ink;
+  }
+  .prose a {
+    @apply font-medium text-brand underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+  .prose ul {
+    @apply list-disc pl-6;
+  }
+  .prose ol {
+    @apply list-decimal pl-6;
+  }
+  .prose li {
+    @apply my-2 pl-1 marker:text-sub;
+  }
+  .prose blockquote {
+    @apply my-8 rounded-2xl bg-surface px-6 py-5;
+  }
+  .prose blockquote > :first-child {
+    margin-top: 0;
+  }
+  .prose blockquote > :last-child {
+    margin-bottom: 0;
+  }
+  .prose hr {
+    @apply my-14 border-line;
+  }
+  .prose img {
+    @apply my-9 h-auto max-w-full rounded-2xl;
+  }
+  .prose :not(pre) > code {
+    @apply rounded-md bg-surface px-1.5 py-0.5 text-[0.88em] text-ink;
+  }
+  .prose pre {
+    @apply my-8 overflow-x-auto rounded-2xl p-5 text-sm leading-relaxed;
+  }
+
+  /* ---------- 비교표 ---------- */
+  .table-wrap {
+    @apply my-9 overflow-x-auto rounded-2xl border border-line;
+  }
+  .table-wrap table {
+    @apply w-full min-w-max border-collapse text-left text-[15px] leading-normal tabular-nums sm:text-base;
+  }
+  .table-wrap th,
+  .table-wrap td {
+    @apply max-w-[280px] px-4 py-3.5 sm:px-5 sm:py-4;
+  }
+  .table-wrap thead th {
+    @apply bg-surface font-semibold text-ink;
+  }
+  .table-wrap tbody tr {
+    @apply border-t border-line;
+  }
+  .table-wrap tbody td:first-child {
+    @apply font-semibold text-ink;
+  }
+
+  /* 광고를 켰을 때 화면이 밀리지 않도록 높이를 미리 확보합니다. */
+  .ad-slot {
+    @apply my-12 min-h-[280px] overflow-hidden text-center;
+  }
+}

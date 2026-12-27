@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES } from '@/config';
+import { formatDate } from '@/lib/posts';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+const { id, data } = Astro.props.post;
+const category = CATEGORIES[data.category];
+---
+
+<li data-category={data.category}>
+  <a
+    href={`/posts/${id}`}
+    class="group flex h-full flex-col items-start rounded-3xl border border-line p-6 transition-colors hover:border-brand sm:p-8"
+  >
+    <span class:list={['rounded-lg px-2.5 py-1 text-[13px] font-semibold', category.badge]}>
+      {category.name}
+    </span>
+    <h3
+      class="mt-4 text-xl leading-snug font-bold tracking-tight text-ink group-hover:text-brand sm:text-[22px]"
+    >
+      {data.title}
+    </h3>
+    <p class="mt-2.5 mb-6 line-clamp-2 leading-relaxed text-sub">{data.description}</p>
+    <time datetime={data.pubDate.toISOString().slice(0, 10)} class="mt-auto text-sm text-sub">
+      {formatDate(data.pubDate)}
+    </time>
+  </a>
+</li>

@@ -1,0 +1,25 @@
+---
+import { SITE } from '@/config';
+
+interface Props {
+  lines: string[];
+}
+const { lines } = Astro.props;
+---
+
+<aside aria-label="작성자 코멘트" class="mt-16 rounded-3xl bg-brand-soft p-6 sm:p-9">
+  <p class="text-lg font-bold text-ink">
+    작성자 코멘트
+    <span class="ml-1.5 text-sm font-medium text-sub">{SITE.author}의 생각</span>
+  </p>
+  <ol class="mt-5 space-y-3.5 text-[17px] leading-relaxed text-body">
+    {
+      lines.map((line, i) => (
+        <li class="flex gap-3">
+          <span class="w-4 shrink-0 font-bold text-brand tabular-nums">{i + 1}</span>
+          <span>{line}</span>
+        </li>
+      ))
+    }
+  </ol>
+</aside>
