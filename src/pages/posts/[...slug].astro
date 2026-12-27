@@ -30,44 +30,63 @@ const categoryHref = `/category/${data.category}`;
   activeNav={categoryHref}
   article={{ published: data.pubDate, updated: data.updatedDate, section: category.name }}
 >
-  <div
-    class="container-page pt-10 sm:pt-16 lg:grid lg:grid-cols-[minmax(0,720px)_220px] lg:justify-between lg:gap-12"
+  {/* 목차는 HTML에 한 번만 넣고, 모바일에서는 본문 위 접이식 / PC에서는 오른쪽 사이드바로 배치합니다. */}
+  <article
+    class="container-page pt-10 sm:pt-16 lg:grid lg:grid-cols-[minmax(0,720px)_220px] lg:grid-rows-[auto_1fr] lg:justify-between lg:gap-x-12"
   >
-    <article class="min-w-0">
-      <header>
-        <a
-          href={categoryHref}
-          class:list={['inline-block rounded-lg px-2.5 py-1 text-sm font-semibold', category.badge]}
-        >
-          {category.name}
-        </a>
-        <h1
-          class="mt-5 text-[28px] leading-[1.35] font-extrabold tracking-tight text-balance text-ink sm:text-[40px]"
-        >
-          {data.title}
-        </h1>
-        <p class="mt-4 text-lg leading-relaxed text-sub">{data.description}</p>
-        <p class="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-b border-line pb-8 text-[15px] text-sub">
-          <time datetime={data.pubDate.toISOString().slice(0, 10)}>{formatDate(data.pubDate)}</time>
-          {data.updatedDate && <span>{formatDate(data.updatedDate)} 수정</span>}
-          <span>읽는 시간 약 {readingMinutes(post.body)}분</span>
-        </p>
-      </header>
+    <header class="min-w-0">
+      <a
+        href={categoryHref}
+        class:list={['inline-block rounded-lg px-2.5 py-1 text-sm font-semibold', category.badge]}
+      >
+        {category.name}
+      </a>
+      <h1
+        class="mt-5 text-[28px] leading-[1.35] font-extrabold tracking-tight text-balance text-ink sm:text-[40px]"
+      >
+        {data.title}
+      </h1>
+      <p class="mt-4 text-lg leading-relaxed text-sub">{data.description}</p>
+      <p class="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-b border-line pb-8 text-[15px] text-sub">
+        <time datetime={data.pubDate.toISOString().slice(0, 10)}>{formatDate(data.pubDate)}</time>
+        {data.updatedDate && <span>{formatDate(data.updatedDate)} 수정</span>}
+        <span>읽는 시간 약 {readingMinutes(post.body)}분</span>
+      </p>
+    </header>
 
-      {
-        toc.length > 0 && (
-          <details class="mt-8 rounded-2xl bg-surface px-5 py-4 lg:hidden">
-            <summary class="cursor-pointer font-bold text-ink">목차</summary>
+    {
+      toc.length > 0 && (
+        <div class="mt-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+          <details
+            id="toc"
+            class="rounded-2xl bg-surface px-5 py-4 lg:sticky lg:top-28 lg:max-h-[calc(100dvh-9rem)] lg:overflow-y-auto lg:rounded-none lg:bg-transparent lg:p-0"
+          >
+            <summary class="cursor-pointer font-bold text-ink lg:pointer-events-none lg:list-none">
+              목차
+            </summary>
             <nav aria-label="목차" class="pt-4 pb-1">
               <TableOfContents headings={toc} />
             </nav>
           </details>
-        )
-      }
+          <script is:inline>
+            // PC에서는 목차를 항상 펼쳐 둡니다. 화면이 깜빡이지 않도록 바로 실행합니다.
+            {
+              const toc = document.getElementById('toc');
+              const desktop = matchMedia('(min-width: 64rem)');
+              const sync = () => {
+                toc.open = desktop.matches;
+                toc.querySelector('summary').tabIndex = desktop.matches ? -1 : 0;
+              };
+              desktop.addEventListener('change', sync);
+              sync();
+            }
+          </script>
+        </div>
+      )
+    }
 
-      <div class="mt-10">
-        <PostBody><Content /></PostBody>
-      </div>
+    <div class="mt-10 min-w-0 lg:col-start-1">
+      <PostBody><Content /></PostBody>
 
       {data.authorComment?.length ? <AuthorComment lines={data.authorComment} /> : null}
       <AdSlot position="bottom" />
@@ -77,19 +96,8 @@ const categoryHref = `/category/${data.category}`;
           {category.name} 글 더 보기
         </a>
       </p>
-    </article>
-
-    {
-      toc.length > 0 && (
-        <aside class="hidden lg:block">
-          <nav aria-label="목차" class="sticky top-28 max-h-[calc(100dvh-9rem)] overflow-y-auto">
-            <p class="mb-4 font-bold text-ink">목차</p>
-            <TableOfContents headings={toc} />
-          </nav>
-        </aside>
-      )
-    }
-  </div>
+    </div>
+  </article>
 </BaseLayout>
 
 <script>
