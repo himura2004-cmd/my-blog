@@ -1,0 +1,24 @@
+---
+interface Props {
+  label: string;
+  /** 스크립트에서 값을 바꿀 때 쓰는 이름 (data-out) */
+  name: string;
+  value: string;
+  /** 막대 그래프 색을 나타내는 점의 배경 클래스 */
+  dot?: string;
+  divider?: boolean;
+}
+const { label, name, value, dot, divider } = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-wrap items-baseline justify-between gap-x-4',
+    divider && 'border-t border-[#c6d9f5] pt-4',
+  ]}
+>
+  <dt class="flex items-center gap-2.5">
+    {dot && <span class:list={['size-3 rounded-full', dot]} />}{label}
+  </dt>
+  <dd data-out={name} class="font-bold text-ink tabular-nums">{value}</dd>
+</div>

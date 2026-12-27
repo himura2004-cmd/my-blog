@@ -1,0 +1,107 @@
+---
+import CalcField from '@/components/CalcField.astro';
+import CalcNotes from '@/components/CalcNotes.astro';
+import ResultRow from '@/components/ResultRow.astro';
+import ResultTotal from '@/components/ResultTotal.astro';
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import { formatKorean } from '@/lib/format';
+import { overseasStockTax, zeroTaxMessage } from '@/lib/tax';
+
+const initial = { gain: 1000, loss: 0, expense: 0 };
+const format = (won: number) => formatKorean(won, 1);
+const result = overseasStockTax(initial.gain * 10_000, initial.loss * 10_000, initial.expense * 10_000);
+const message = zeroTaxMessage(result.net, result.tax);
+---
+
+<CalculatorLayout
+  title="해외주식 양도소득세 계산기"
+  description="한 해 동안 실현한 수익과 손실, 필요경비를 넣으면 기본공제를 뺀 과세표준과 예상 세금을 바로 계산해 줍니다."
+>
+  <Fragment slot="form">
+    <CalcField
+      id="gain"
+      label="연간 실현 수익 합계"
+      hint="올해 판 종목 중 이익이 난 금액만 더합니다."
+      unit="만 원"
+      value={initial.gain}
+      min={0}
+      max={1000000}
+      sliderMax={10000}
+      step={10}
+      optional
+    />
+    <CalcField
+      id="loss"
+      label="연간 실현 손실 합계"
+      hint="손실이 난 금액을 빼기 부호 없이 넣습니다."
+      unit="만 원"
+      value={initial.loss}
+      min={0}
+      max={1000000}
+      sliderMax={10000}
+      step={10}
+      optional
+    />
+    <CalcField
+      id="expense"
+      label="매매 수수료 등 필요경비 (선택)"
+      hint="수익과 손실에 수수료가 이미 반영돼 있으면 0으로 둡니다."
+      unit="만 원"
+      value={initial.expense}
+      min={0}
+      max={100000}
+      sliderMax={500}
+      optional
+    />
+  </Fragment>
+
+  <Fragment slot="result">
+    <ResultTotal value={result.tax} digits={1}>예상 납부 세액</ResultTotal>
+    <p
+      data-out="message"
+      hidden={!message}
+      class="mt-5 rounded-2xl bg-white px-5 py-4 font-semibold text-body"
+    >
+      {message}
+    </p>
+    <dl class="mt-8 space-y-4 sm:text-lg">
+      <ResultRow label="손익통산 후 순양도차익" name="net" value={format(result.net)} />
+      <ResultRow label="과세표준 (기본공제 후)" name="taxBase" value={format(result.taxBase)} />
+      <ResultRow label="세후 순수익" name="afterTax" value={format(result.afterTax)} divider />
+    </dl>
+  </Fragment>
+
+  <CalcNotes>
+    <li>순양도차익은 실현 수익에서 실현 손실과 필요경비를 뺀 금액입니다.</li>
+    <li>순양도차익에서 연간 기본공제 250만 원을 뺀 금액이 과세표준입니다.</li>
+    <li>세율은 22% 단일세율(양도소득세 20% + 지방소득세 2%)을 적용합니다.</li>
+    <li>기본공제는 국내 과세 대상 주식과 해외주식을 합쳐 1년에 한 번만 받을 수 있습니다.</li>
+    <li>금액은 원화 기준입니다. 환율은 매수·매도 결제일에 맞춰 각각 적용되므로 증권사가 제공하는 양도소득 자료를 사용하세요.</li>
+    <li>배당소득세와 국내시장 복귀계좌(RIA) 같은 별도 감면은 반영하지 않습니다.</li>
+    <li>2026년에 판 주식의 양도소득세는 2027년 5월에 신고·납부합니다.</li>
+    <li>
+      2026년 12월 기준이며, <strong>실제 세액은 개인 상황에 따라 달라질 수 있습니다.</strong> 신고 전에{' '}
+      <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=8800" rel="noopener">국세청 안내</a>를 확인해 주세요.
+    </li>
+  </CalcNotes>
+</CalculatorLayout>
+
+<script>
+  import { bindCalculator, outEl, setOut } from '@/lib/calc-form';
+  import { formatKorean, formatWon } from '@/lib/format';
+  import { overseasStockTax, zeroTaxMessage } from '@/lib/tax';
+
+  const format = (won: number) => formatKorean(won, 1);
+
+  bindCalculator(({ gain, loss, expense }) => {
+    const r = overseasStockTax(gain! * 10_000, loss! * 10_000, expense! * 10_000);
+    const message = zeroTaxMessage(r.net, r.tax);
+    setOut('total', format(r.tax));
+    setOut('totalWon', formatWon(r.tax));
+    setOut('net', format(r.net));
+    setOut('taxBase', format(r.taxBase));
+    setOut('afterTax', format(r.afterTax));
+    setOut('message', message);
+    outEl('message').hidden = !message;
+  });
+</script>

@@ -1,198 +1,103 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import { compoundByYear, formatKorean, formatWon } from '@/lib/compound';
+import CalcField from '@/components/CalcField.astro';
+import CalcNotes from '@/components/CalcNotes.astro';
+import ResultRow from '@/components/ResultRow.astro';
+import ResultTotal from '@/components/ResultTotal.astro';
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import { compoundByYear } from '@/lib/compound';
+import { formatKorean } from '@/lib/format';
 
-const fields = [
-  { id: 'monthly', label: '월 적립액', unit: '만 원', value: 50, min: 1, max: 10000, sliderMax: 500, step: 1 },
-  { id: 'years', label: '투자 기간', unit: '년', value: 20, min: 1, max: 60, sliderMax: 40, step: 1 },
-  { id: 'rate', label: '예상 연수익률', unit: '%', value: 7, min: 0, max: 50, sliderMax: 20, step: 0.1 },
-];
+const initial = { monthly: 50, years: 20, rate: 7 };
 
 // 스크립트가 실행되기 전에도 기본값의 결과가 보이도록 빌드할 때 미리 계산합니다.
-const rows = compoundByYear(50 * 10_000, 20, 7);
+const rows = compoundByYear(initial.monthly * 10_000, initial.years, initial.rate);
 const last = rows.at(-1)!;
 const share = (last.principal / last.total) * 100;
 ---
 
-<BaseLayout
+<CalculatorLayout
   title="미국 ETF 적립식 복리 계산기"
   description="월 적립액, 투자 기간, 예상 연수익률을 넣으면 최종 자산과 원금, 수익금을 바로 계산해 줍니다."
 >
-  <div class="container-page pt-12 sm:pt-20">
-    <h1 class="text-[30px] leading-snug font-extrabold tracking-tight text-ink sm:text-[44px]">
-      미국 ETF 적립식 복리 계산기
-    </h1>
-    <p class="mt-3 text-lg leading-relaxed text-sub">
-      값을 바꾸면 결과가 바로 다시 계산됩니다.
-    </p>
+  <Fragment slot="form">
+    <CalcField id="monthly" label="월 적립액" unit="만 원" value={initial.monthly} min={1} max={10000} sliderMax={500} />
+    <CalcField id="years" label="투자 기간" unit="년" value={initial.years} min={1} max={60} sliderMax={40} integer />
+    <CalcField id="rate" label="예상 연수익률" unit="%" value={initial.rate} min={0} max={50} sliderMax={20} step={0.1} />
+  </Fragment>
 
-    <div class="mt-10 grid gap-5 lg:grid-cols-2">
-      <form id="calc-form" novalidate class="space-y-9 rounded-3xl border border-line p-6 sm:p-9">
-        {
-          fields.map((f) => (
-            <div data-field={f.id}>
-              <label for={f.id} class="block font-semibold text-ink">
-                {f.label}
-              </label>
-              <div class="mt-2.5 flex items-center rounded-2xl bg-surface pr-5 focus-within:outline-3 focus-within:outline-brand">
-                <input
-                  id={f.id}
-                  type="number"
-                  inputmode="decimal"
-                  value={f.value}
-                  min={f.min}
-                  max={f.max}
-                  step={f.step}
-                  aria-describedby={`${f.id}-error`}
-                  class="w-full min-w-0 bg-transparent py-4 pl-5 text-2xl font-bold text-ink tabular-nums outline-none [appearance:textfield] focus-visible:outline-none [&::-webkit-inner-spin-button]:appearance-none"
-                />
-                <span class="shrink-0 font-semibold text-sub">{f.unit}</span>
-              </div>
-              <input
-                type="range"
-                value={f.value}
-                min={f.min}
-                max={f.sliderMax}
-                step={f.step}
-                aria-label={`${f.label} 조절`}
-                class="mt-4 h-6 w-full cursor-pointer accent-brand"
-              />
-              <p
-                id={`${f.id}-error`}
-                hidden
-                class="mt-1 text-sm font-medium text-red-700"
-              >
-                {f.min}에서 {f.max.toLocaleString('ko-KR')} 사이의 숫자를 입력해 주세요.
-              </p>
-            </div>
-          ))
-        }
-      </form>
-
-      <section aria-labelledby="result-title" class="rounded-3xl bg-brand-soft p-6 sm:p-9">
-        <h2 id="result-title" class="font-semibold text-body">
-          <span data-out="years">20</span>년 뒤 예상 최종 자산
-        </h2>
-        <p
-          data-out="total"
-          aria-live="polite"
-          class="mt-2 text-[32px] leading-tight font-extrabold tracking-tight text-brand tabular-nums sm:text-[42px]"
-        >
-          {formatKorean(last.total)}
-        </p>
-        <p data-out="totalWon" class="mt-1.5 text-sub tabular-nums">{formatWon(last.total)}</p>
-
-        <div class="mt-9 flex h-4 overflow-hidden rounded-full bg-brand" aria-hidden="true">
-          <div data-out="bar" class="border-r-2 border-brand-soft bg-[#8b98a8]" style={`width:${share}%`}></div>
-        </div>
-        <dl class="mt-7 space-y-4 text-lg">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-            <dt class="flex items-center gap-2.5">
-              <span class="size-3 rounded-full bg-[#8b98a8]"></span>투자 원금
-            </dt>
-            <dd data-out="principal" class="font-bold text-ink tabular-nums">
-              {formatKorean(last.principal)}
-            </dd>
-          </div>
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-            <dt class="flex items-center gap-2.5">
-              <span class="size-3 rounded-full bg-brand"></span>수익금
-            </dt>
-            <dd data-out="profit" class="font-bold text-ink tabular-nums">
-              {formatKorean(last.profit)}
-            </dd>
-          </div>
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-[#c6d9f5] pt-4">
-            <dt>원금 대비 수익률</dt>
-            <dd data-out="return" class="font-bold text-ink tabular-nums">
-              {((last.profit / last.principal) * 100).toFixed(1)}%
-            </dd>
-          </div>
-        </dl>
-      </section>
+  <Fragment slot="result">
+    <ResultTotal value={last.total}>
+      <span data-out="years">{initial.years}</span>년 뒤 예상 최종 자산
+    </ResultTotal>
+    <div class="mt-9 flex h-4 overflow-hidden rounded-full bg-brand" aria-hidden="true">
+      <div data-out="bar" class="border-r-2 border-brand-soft bg-[#8b98a8]" style={`width:${share}%`}></div>
     </div>
+    <dl class="mt-7 space-y-4 sm:text-lg">
+      <ResultRow label="투자 원금" name="principal" value={formatKorean(last.principal)} dot="bg-[#8b98a8]" />
+      <ResultRow label="수익금" name="profit" value={formatKorean(last.profit)} dot="bg-brand" />
+      <ResultRow
+        label="원금 대비 수익률"
+        name="return"
+        value={`${((last.profit / last.principal) * 100).toFixed(1)}%`}
+        divider
+      />
+    </dl>
+  </Fragment>
 
-    <section class="mt-16" aria-labelledby="yearly">
-      <h2 id="yearly" class="text-2xl font-bold tracking-tight text-ink">연도별 자산 변화</h2>
-      <div class="table-wrap" role="region" aria-label="연도별 자산 변화 표" tabindex="0">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">기간</th>
-              <th scope="col">투자 원금</th>
-              <th scope="col">수익금</th>
-              <th scope="col">자산</th>
-            </tr>
-          </thead>
-          <tbody id="yearly-rows">
-            {
-              rows.map((r) => (
-                <tr>
-                  <td>{r.year}년</td>
-                  <td>{formatKorean(r.principal)}</td>
-                  <td>{formatKorean(r.profit)}</td>
-                  <td>{formatKorean(r.total)}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
+  <section class="mt-16" aria-labelledby="yearly">
+    <h2 id="yearly" class="text-2xl font-bold tracking-tight text-ink">연도별 자산 변화</h2>
+    <div class="table-wrap" role="region" aria-label="연도별 자산 변화 표" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">기간</th>
+            <th scope="col">투자 원금</th>
+            <th scope="col">수익금</th>
+            <th scope="col">자산</th>
+          </tr>
+        </thead>
+        <tbody id="yearly-rows">
+          {
+            rows.map((r) => (
+              <tr>
+                <td>{r.year}년</td>
+                <td>{formatKorean(r.principal)}</td>
+                <td>{formatKorean(r.profit)}</td>
+                <td>{formatKorean(r.total)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    <section class="mt-14 max-w-2xl" aria-labelledby="assumptions">
-      <h2 id="assumptions" class="text-2xl font-bold tracking-tight text-ink">계산 기준</h2>
-      <ul class="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-body">
-        <li>매월 말에 같은 금액을 적립하고, 수익은 모두 재투자한다고 가정합니다.</li>
-        <li>연수익률은 (1 + 연수익률)<sup>1/12</sup> − 1 로 바꿔 매월 복리로 계산합니다.</li>
-        <li>세금, 매매 수수료, 환율 변동, 물가 상승은 반영하지 않습니다.</li>
-        <li>실제 수익률은 해마다 크게 달라지며 원금 손실이 생길 수 있습니다.</li>
-      </ul>
-    </section>
-  </div>
-</BaseLayout>
+  <CalcNotes>
+    <li>매월 말에 같은 금액을 적립하고, 수익은 모두 재투자한다고 가정합니다.</li>
+    <li>연수익률은 (1 + 연수익률)<sup>1/12</sup> − 1 로 바꿔 매월 복리로 계산합니다.</li>
+    <li>세금, 매매 수수료, 환율 변동, 물가 상승은 반영하지 않습니다.</li>
+    <li>실제 수익률은 해마다 크게 달라지며 원금 손실이 생길 수 있습니다.</li>
+  </CalcNotes>
+</CalculatorLayout>
 
 <script>
-  import { compoundByYear, formatKorean, formatWon } from '@/lib/compound';
+  import { bindCalculator, outEl, setOut } from '@/lib/calc-form';
+  import { compoundByYear } from '@/lib/compound';
+  import { formatKorean, formatWon } from '@/lib/format';
 
-  const form = document.querySelector<HTMLFormElement>('#calc-form')!;
   const tbody = document.querySelector<HTMLElement>('#yearly-rows')!;
-  const out = (name: string) => document.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
 
-  const fields = [...form.querySelectorAll<HTMLElement>('[data-field]')].map((el) => ({
-    number: el.querySelector<HTMLInputElement>('input[type="number"]')!,
-    range: el.querySelector<HTMLInputElement>('input[type="range"]')!,
-    error: el.querySelector<HTMLElement>('p')!,
-    integer: el.dataset.field === 'years',
-  }));
-
-  function calculate() {
-    let valid = true;
-    for (const { number, error, integer } of fields) {
-      const v = number.valueAsNumber;
-      const ok =
-        Number.isFinite(v) &&
-        v >= Number(number.min) &&
-        v <= Number(number.max) &&
-        (!integer || Number.isInteger(v));
-      error.hidden = ok;
-      number.setAttribute('aria-invalid', String(!ok));
-      valid &&= ok;
-    }
-    // 입력이 잘못된 동안에는 마지막으로 계산한 결과를 그대로 둡니다.
-    if (!valid) return;
-
-    const [monthly, years, rate] = fields.map((f) => f.number.valueAsNumber) as [number, number, number];
-    const rows = compoundByYear(monthly * 10_000, years, rate);
+  bindCalculator(({ monthly, years, rate }) => {
+    const rows = compoundByYear(monthly! * 10_000, years!, rate!);
     const last = rows.at(-1)!;
 
-    out('years').textContent = String(years);
-    out('total').textContent = formatKorean(last.total);
-    out('totalWon').textContent = formatWon(last.total);
-    out('principal').textContent = formatKorean(last.principal);
-    out('profit').textContent = formatKorean(last.profit);
-    out('return').textContent = `${((last.profit / last.principal) * 100).toFixed(1)}%`;
-    out('bar').style.width = `${(last.principal / last.total) * 100}%`;
+    setOut('years', String(years));
+    setOut('total', formatKorean(last.total));
+    setOut('totalWon', formatWon(last.total));
+    setOut('principal', formatKorean(last.principal));
+    setOut('profit', formatKorean(last.profit));
+    setOut('return', `${((last.profit / last.principal) * 100).toFixed(1)}%`);
+    outEl('bar').style.width = `${(last.principal / last.total) * 100}%`;
 
     tbody.replaceChildren(
       ...rows.map((r) => {
@@ -208,23 +113,5 @@ const share = (last.principal / last.total) * 100;
         return tr;
       }),
     );
-  }
-
-  for (const { number, range } of fields) {
-    number.addEventListener('input', () => {
-      range.value = number.value;
-      calculate();
-    });
-    range.addEventListener('input', () => {
-      number.value = range.value;
-      calculate();
-    });
-  }
-  form.addEventListener('submit', (e) => e.preventDefault());
-
-  // 뒤로 가기로 돌아왔을 때 브라우저가 복원한 입력값과 결과를 맞춥니다.
-  addEventListener('pageshow', () => {
-    for (const { number, range } of fields) range.value = number.value;
-    calculate();
   });
 </script>

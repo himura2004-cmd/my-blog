@@ -22,15 +22,3 @@ export function compoundByYear(monthly: number, years: number, annualPercent: nu
   }
   return rows;
 }
-
-/** 123456789 → '1억 2,346만 원' */
-export function formatKorean(won: number) {
-  const man = Math.round(won / 10_000);
-  const eok = Math.floor(man / 10_000);
-  const rest = man % 10_000;
-  if (eok === 0) return `${rest.toLocaleString('ko-KR')}만 원`;
-  if (rest === 0) return `${eok.toLocaleString('ko-KR')}억 원`;
-  return `${eok.toLocaleString('ko-KR')}억 ${rest.toLocaleString('ko-KR')}만 원`;
-}
-
-export const formatWon = (won: number) => `${Math.round(won).toLocaleString('ko-KR')}원`;

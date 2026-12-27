@@ -1,0 +1,98 @@
+---
+import CalcField from '@/components/CalcField.astro';
+import CalcNotes from '@/components/CalcNotes.astro';
+import ResultRow from '@/components/ResultRow.astro';
+import ResultTotal from '@/components/ResultTotal.astro';
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import { formatKorean } from '@/lib/format';
+import { PENSION_TOTAL_LIMIT, pensionCredit, remainingMessage } from '@/lib/tax';
+
+const brackets = [
+  { rate: 16.5, title: '5,500만 원 이하', sub: '종합소득 4,500만 원 이하' },
+  { rate: 13.2, title: '5,500만 원 초과', sub: '종합소득 4,500만 원 초과' },
+];
+const initial = { pension: 400, irp: 100, rate: 16.5 };
+const format = (won: number) => formatKorean(won, 1);
+const result = pensionCredit(initial.pension * 10_000, initial.irp * 10_000, initial.rate);
+---
+
+<CalculatorLayout
+  title="연금저축·IRP 세액공제 계산기"
+  description="소득 구간과 연금저축, IRP 납입액을 넣으면 세액공제 인정 금액과 예상 환급액, 남은 한도를 바로 계산해 줍니다."
+>
+  <Fragment slot="form">
+    <fieldset>
+      <legend class="font-semibold text-ink">총급여</legend>
+      <div class="mt-2.5 grid gap-3 sm:grid-cols-2">
+        {
+          brackets.map(({ rate, title, sub }) => (
+            <label class="cursor-pointer rounded-2xl border-2 border-transparent bg-surface px-5 py-4 transition-colors has-checked:border-brand has-checked:bg-brand-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
+              <input
+                type="radio"
+                name="rate"
+                value={rate}
+                checked={rate === initial.rate}
+                class="sr-only"
+              />
+              <span class="block text-lg font-bold text-ink">{title}</span>
+              <span class="mt-0.5 block text-sm text-sub">{sub}</span>
+              <span class="mt-2 block font-semibold text-brand">공제율 {rate}%</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <CalcField id="pension" label="연금저축 연간 납입액" unit="만 원" value={initial.pension} min={0} max={1800} sliderMax={900} step={10} optional />
+    <CalcField id="irp" label="IRP 연간 납입액" unit="만 원" value={initial.irp} min={0} max={1800} sliderMax={900} step={10} optional />
+  </Fragment>
+
+  <Fragment slot="result">
+    <ResultTotal value={result.refund} digits={1}>예상 환급액</ResultTotal>
+    <div class="mt-9 h-4 overflow-hidden rounded-full bg-white" aria-hidden="true">
+      <div data-out="bar" class="h-full rounded-full bg-brand" style={`width:${(result.credited / PENSION_TOTAL_LIMIT) * 100}%`}></div>
+    </div>
+    <dl class="mt-7 space-y-4 sm:text-lg">
+      <ResultRow label="세액공제 인정 금액" name="credited" value={format(result.credited)} />
+      <ResultRow label="추가 납입 가능 금액" name="remaining" value={format(result.remaining)} />
+    </dl>
+    <p data-out="message" class="mt-6 border-t border-[#c6d9f5] pt-5 leading-relaxed text-body">
+      {remainingMessage(result, format)}
+    </p>
+  </Fragment>
+
+  <CalcNotes>
+    <li>연금저축은 연 600만 원, 연금저축과 IRP를 합쳐 연 900만 원까지 공제 대상으로 봅니다.</li>
+    <li>예상 환급액은 인정 금액에 공제율(지방소득세 포함)을 곱한 값입니다.</li>
+    <li>근로소득만 있으면 총급여, 다른 소득이 있으면 종합소득금액을 기준으로 구간을 고르세요.</li>
+    <li>ISA 만기 자금을 옮길 때 늘어나는 한도(최대 300만 원)는 반영하지 않습니다.</li>
+    <li><strong>실제 환급액은 결정세액 등 개인 상황에 따라 달라질 수 있습니다.</strong></li>
+    <li>
+      2026년 12월 기준이며, 근거는{' '}
+      <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875" rel="noopener">국세청 세액공제 안내</a>에서
+      확인할 수 있습니다.
+    </li>
+    <li>
+      한도와 연말 입금 주의사항은{' '}
+      <a href="/posts/pension-irp-tax-credit-2026">연금저축·IRP 세액공제 총정리</a>에 정리했습니다.
+    </li>
+  </CalcNotes>
+</CalculatorLayout>
+
+<script>
+  import { bindCalculator, outEl, setOut } from '@/lib/calc-form';
+  import { formatKorean, formatWon } from '@/lib/format';
+  import { PENSION_TOTAL_LIMIT, pensionCredit, remainingMessage } from '@/lib/tax';
+
+  const format = (won: number) => formatKorean(won, 1);
+
+  bindCalculator(({ pension, irp }, form) => {
+    const rate = Number(new FormData(form).get('rate'));
+    const r = pensionCredit(pension! * 10_000, irp! * 10_000, rate);
+    setOut('total', format(r.refund));
+    setOut('totalWon', formatWon(r.refund));
+    setOut('credited', format(r.credited));
+    setOut('remaining', format(r.remaining));
+    setOut('message', remainingMessage(r, format));
+    outEl('bar').style.width = `${(r.credited / PENSION_TOTAL_LIMIT) * 100}%`;
+  });
+</script>

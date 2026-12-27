@@ -44,8 +44,8 @@ export const FOOTER_LINKS = [
   { label: '개인정보처리방침', href: '/privacy' },
 ];
 
-/** href가 없으면 '준비 중' 카드로 표시됩니다. */
-export const CALCULATORS: { title: string; description: string; href?: string }[] = [
+/** 첫 화면과 금융 계산기 메뉴에 카드로 표시됩니다. */
+export const CALCULATORS = [
   {
     title: '미국 ETF 적립식 복리 계산기',
     description: '매달 얼마씩, 몇 년을 모으면 얼마가 되는지 바로 확인해 보세요.',
@@ -53,10 +53,12 @@ export const CALCULATORS: { title: string; description: string; href?: string }[
   },
   {
     title: '연금저축·IRP 세액공제 계산기',
-    description: '납입액과 소득에 따른 예상 환급액을 계산합니다.',
+    description: '납입액과 소득에 따른 예상 환급액과 남은 한도를 계산합니다.',
+    href: '/calculators/pension-tax-credit',
   },
   {
     title: '해외주식 양도소득세 계산기',
     description: '한 해 동안의 매매 손익으로 예상 세금을 계산합니다.',
+    href: '/calculators/overseas-stock-tax',
   },
 ];

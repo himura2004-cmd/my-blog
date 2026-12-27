@@ -53,4 +53,12 @@ SPY는 단위투자신탁이라 보유 종목에서 받은 배당금을 분배�
 - **짧게 자주 거래하거나 옵션을 쓴다면** 거래량이 많은 SPY가 편합니다.
 - **IVV와 VOO 사이에서 고민된다면** 보수와 지수가 같으므로 한 주 가격이나 이용하는 증권사의 조건을 보고 골라도 됩니다.
 
+## 참고자료 (공식 출처 및 기준일)
+
+- [State Street(SSGA): SPY 상품 정보](https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy)
+- [BlackRock iShares: IVV 상품 정보](https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf)
+- [Vanguard: VOO 상품 정보](https://investor.vanguard.com/investment-products/etfs/profile/voo)
+
+**기준일:** 2026년 12월. 보수와 상품 조건은 운용사가 바꿀 수 있습니다.
+
 > 이 글은 상품을 비교한 자료이며 특정 종목을 추천하지 않습니다. 환율과 세금에 따라 실제 수익은 달라집니다.

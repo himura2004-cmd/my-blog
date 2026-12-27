@@ -1,0 +1,20 @@
+---
+/** 결과 영역 맨 위의 큰 금액. data-out 이름은 total(억·만 단위)과 totalWon(원 단위)입니다. */
+import { formatKorean, formatWon } from '@/lib/format';
+
+interface Props {
+  value: number;
+  digits?: number;
+}
+const { value, digits } = Astro.props;
+---
+
+<h2 id="result-title" class="font-semibold text-body"><slot /></h2>
+<p
+  data-out="total"
+  aria-live="polite"
+  class="mt-2 text-[32px] leading-tight font-extrabold tracking-tight text-brand tabular-nums sm:text-[42px]"
+>
+  {formatKorean(value, digits)}
+</p>
+<p data-out="totalWon" class="mt-1.5 text-sub tabular-nums">{formatWon(value)}</p>

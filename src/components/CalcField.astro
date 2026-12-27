@@ -1,0 +1,52 @@
+---
+/** 숫자 입력칸 + 슬라이더. 동작은 src/lib/calc-form.ts가 맡습니다. */
+interface Props {
+  id: string;
+  label: string;
+  unit: string;
+  value: number;
+  min: number;
+  max: number;
+  sliderMax: number;
+  step?: number;
+  hint?: string;
+  /** 정수만 허용 */
+  integer?: boolean;
+  /** 비워 두면 0으로 계산 */
+  optional?: boolean;
+}
+const { id, label, unit, value, min, max, sliderMax, step = 1, hint, integer, optional } = Astro.props;
+---
+
+<div data-field={id} data-integer={integer} data-optional={optional}>
+  <label for={id} class="block font-semibold text-ink">{label}</label>
+  {hint && <p id={`${id}-hint`} class="mt-1 text-sm leading-relaxed text-sub">{hint}</p>}
+  <div
+    class="mt-2.5 flex items-center rounded-2xl bg-surface pr-5 focus-within:outline-3 focus-within:outline-brand"
+  >
+    <input
+      id={id}
+      type="number"
+      inputmode="decimal"
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      aria-describedby={hint ? `${id}-hint ${id}-error` : `${id}-error`}
+      class="w-full min-w-0 bg-transparent py-4 pl-5 text-2xl font-bold text-ink tabular-nums outline-none [appearance:textfield] focus-visible:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+    />
+    <span class="shrink-0 font-semibold text-sub">{unit}</span>
+  </div>
+  <input
+    type="range"
+    value={value}
+    min={min}
+    max={sliderMax}
+    step={step}
+    aria-label={`${label} 조절`}
+    class="mt-4 h-6 w-full cursor-pointer accent-brand"
+  />
+  <p id={`${id}-error`} data-error hidden class="mt-1 text-sm font-medium text-red-700">
+    {min}에서 {max.toLocaleString('ko-KR')} 사이의 {integer ? '정수를' : '숫자를'} 입력해 주세요.
+  </p>
+</div>
