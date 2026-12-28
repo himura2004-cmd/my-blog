@@ -12,14 +12,10 @@ const { lines } = Astro.props;
     작성자 코멘트
     <span class="ml-1.5 text-sm font-medium text-sub">{SITE.author}의 생각</span>
   </p>
-  <ol class="mt-5 space-y-3.5 text-[17px] leading-relaxed text-body">
-    {
-      lines.map((line, i) => (
-        <li class="flex gap-3">
-          <span class="w-4 shrink-0 font-bold text-brand tabular-nums">{i + 1}</span>
-          <span>{line}</span>
-        </li>
-      ))
-    }
+  {/* 번호는 ol이 매깁니다. 글자로 또 넣으면 복사하거나 읽어 줄 때 '1 1'처럼 겹칩니다. */}
+  <ol
+    class="mt-5 list-decimal space-y-3.5 pl-6 text-[17px] leading-relaxed text-body marker:font-bold marker:text-brand"
+  >
+    {lines.map((line) => <li class="pl-1">{line}</li>)}
   </ol>
 </aside>
