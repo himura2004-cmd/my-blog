@@ -1,7 +1,7 @@
 /** 블로그 이름, 주소, 메뉴, 계산기 목록은 모두 이 파일에서 바꿉니다. */
 export const SITE = {
   /** 사이트맵, RSS, OG 태그에 쓰입니다. 도메인을 바꾸면 함께 바꾸세요. (끝에 / 없이) */
-  url: 'https://my-blog-3hj.pages.dev',
+  url: 'https://krmoneynote.com',
   title: '차곡차곡 머니노트',
   description: '미국 ETF, 연금, 절세를 직접 공부하고 계산해 보며 정리하는 1인 경제 블로그입니다.',
   author: '운영자',
