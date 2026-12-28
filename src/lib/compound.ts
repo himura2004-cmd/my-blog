@@ -1,3 +1,13 @@
+/** 원금 대비 수익률. '-0.0%'로 표시되지 않게 합니다. */
+export function formatReturn({ profit, principal }: YearRow) {
+  return `${(Math.round((profit / principal) * 1000) / 10 + 0).toFixed(1)}%`;
+}
+
+/** 자산에서 원금이 차지하는 비율(%). 손실이면 100을 넘지 않게 자릅니다. */
+export function principalShare({ principal, total }: YearRow) {
+  return Math.min(100, (principal / total) * 100);
+}
+
 export interface YearRow {
   year: number;
   principal: number;

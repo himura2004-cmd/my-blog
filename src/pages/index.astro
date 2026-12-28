@@ -58,11 +58,8 @@ const tabs = [
     <p
       id="post-empty"
       role="status"
-      hidden={posts.length > 0}
-      class="rounded-3xl bg-surface px-6 py-14 text-center text-sub"
-    >
-      아직 이 카테고리에 올라온 글이 없습니다.
-    </p>
+      class="rounded-3xl bg-surface px-6 py-14 text-center text-sub empty:hidden"
+    ></p>
   </section>
 </BaseLayout>
 
@@ -80,7 +77,7 @@ const tabs = [
         card.hidden = filter !== 'all' && card.dataset.category !== filter;
         if (!card.hidden) visible++;
       }
-      empty.hidden = visible > 0;
+      empty.textContent = visible > 0 ? '' : '아직 이 카테고리에 올라온 글이 없습니다.';
     });
   }
 </script>

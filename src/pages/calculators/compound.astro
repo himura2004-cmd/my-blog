@@ -4,7 +4,7 @@ import CalcNotes from '@/components/CalcNotes.astro';
 import ResultRow from '@/components/ResultRow.astro';
 import ResultTotal from '@/components/ResultTotal.astro';
 import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
-import { compoundByYear } from '@/lib/compound';
+import { compoundByYear, formatReturn, principalShare } from '@/lib/compound';
 import { formatKorean } from '@/lib/format';
 
 const initial = { monthly: 50, years: 20, rate: 7 };
@@ -12,7 +12,7 @@ const initial = { monthly: 50, years: 20, rate: 7 };
 // 스크립트가 실행되기 전에도 기본값의 결과가 보이도록 빌드할 때 미리 계산합니다.
 const rows = compoundByYear(initial.monthly * 10_000, initial.years, initial.rate);
 const last = rows.at(-1)!;
-const share = (last.principal / last.total) * 100;
+const share = principalShare(last);
 ---
 
 <CalculatorLayout
@@ -22,7 +22,7 @@ const share = (last.principal / last.total) * 100;
   <Fragment slot="form">
     <CalcField id="monthly" label="월 적립액" unit="만 원" value={initial.monthly} min={1} max={10000} sliderMax={500} />
     <CalcField id="years" label="투자 기간" unit="년" value={initial.years} min={1} max={60} sliderMax={40} integer />
-    <CalcField id="rate" label="예상 연수익률" unit="%" value={initial.rate} min={0} max={50} sliderMax={20} step={0.1} />
+    <CalcField id="rate" label="예상 연수익률" unit="%" value={initial.rate} min={-50} max={50} sliderMax={50} step={0.1} />
   </Fragment>
 
   <Fragment slot="result">
@@ -38,7 +38,7 @@ const share = (last.principal / last.total) * 100;
       <ResultRow
         label="원금 대비 수익률"
         name="return"
-        value={`${((last.profit / last.principal) * 100).toFixed(1)}%`}
+        value={formatReturn(last)}
         divider
       />
     </dl>
@@ -74,7 +74,7 @@ const share = (last.principal / last.total) * 100;
 
   <CalcNotes>
     <li>매월 말에 같은 금액을 적립하고, 수익은 모두 재투자한다고 가정합니다.</li>
-    <li>연수익률은 (1 + 연수익률)<sup>1/12</sup> − 1 로 바꿔 매월 복리로 계산합니다.</li>
+    <li>연 수익률은 연환산 실효수익률 기준으로 월 환산(월이율 = (1+연수익률)^(1/12)-1)하여 계산합니다.</li>
     <li>세금, 매매 수수료, 환율 변동, 물가 상승은 반영하지 않습니다.</li>
     <li>실제 수익률은 해마다 크게 달라지며 원금 손실이 생길 수 있습니다.</li>
   </CalcNotes>
@@ -82,7 +82,7 @@ const share = (last.principal / last.total) * 100;
 
 <script>
   import { bindCalculator, outEl, setOut } from '@/lib/calc-form';
-  import { compoundByYear } from '@/lib/compound';
+  import { compoundByYear, formatReturn, principalShare } from '@/lib/compound';
   import { formatKorean, formatWon } from '@/lib/format';
 
   const tbody = document.querySelector<HTMLElement>('#yearly-rows')!;
@@ -96,8 +96,8 @@ const share = (last.principal / last.total) * 100;
     setOut('totalWon', formatWon(last.total));
     setOut('principal', formatKorean(last.principal));
     setOut('profit', formatKorean(last.profit));
-    setOut('return', `${((last.profit / last.principal) * 100).toFixed(1)}%`);
-    outEl('bar').style.width = `${(last.principal / last.total) * 100}%`;
+    setOut('return', formatReturn(last));
+    outEl('bar').style.width = `${principalShare(last)}%`;
 
     tbody.replaceChildren(
       ...rows.map((r) => {

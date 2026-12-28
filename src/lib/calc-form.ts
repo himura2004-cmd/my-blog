@@ -24,6 +24,12 @@ export function bindCalculator(onValid: (values: Record<string, number>, form: H
     optional: 'optional' in el.dataset,
   }));
 
+  // 빈칸이나 '-'처럼 입력 중인 값이면 슬라이더를 그대로 둡니다.
+  function syncRange({ number, range, optional }: (typeof fields)[number]) {
+    if (number.value !== '') range.value = number.value;
+    else if (optional) range.value = range.min;
+  }
+
   function calculate() {
     let valid = true;
     const values: Record<string, number> = {};
@@ -43,9 +49,10 @@ export function bindCalculator(onValid: (values: Record<string, number>, form: H
     if (valid) onValid(values, form);
   }
 
-  for (const { number, range } of fields) {
+  for (const field of fields) {
+    const { number, range } = field;
     number.addEventListener('input', () => {
-      range.value = number.value || range.min;
+      syncRange(field);
       calculate();
     });
     range.addEventListener('input', () => {
@@ -60,7 +67,7 @@ export function bindCalculator(onValid: (values: Record<string, number>, form: H
 
   // 뒤로 가기로 돌아왔을 때 브라우저가 복원한 입력값과 결과를 맞춥니다.
   addEventListener('pageshow', () => {
-    for (const { number, range } of fields) range.value = number.value || range.min;
+    fields.forEach(syncRange);
     calculate();
   });
 }

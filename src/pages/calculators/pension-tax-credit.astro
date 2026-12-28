@@ -44,13 +44,19 @@ const result = pensionCredit(initial.pension * 10_000, initial.irp * 10_000, ini
     </fieldset>
     <CalcField id="pension" label="연금저축 연간 납입액" unit="만 원" value={initial.pension} min={0} max={1800} sliderMax={900} step={10} optional />
     <CalcField id="irp" label="IRP 연간 납입액" unit="만 원" value={initial.irp} min={0} max={1800} sliderMax={900} step={10} optional />
+    <p
+      data-out="warning"
+      role="alert"
+      class="rounded-2xl bg-red-50 px-5 py-4 font-semibold text-red-700 empty:hidden"
+    ></p>
     <div class="rounded-2xl bg-surface px-5 py-4 leading-relaxed text-body">
       <p class="font-bold text-ink">납입한도와 세액공제 한도는 다릅니다</p>
       <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px]">
         <li><strong>납입한도:</strong> 모든 연금계좌를 합쳐 연 1,800만 원까지 넣을 수 있습니다.</li>
         <li><strong>세액공제 한도:</strong> 연금저축은 600만 원, IRP와 합쳐 900만 원까지만 공제됩니다.</li>
       </ul>
-      <p class="mt-2 text-[15px]">1,800만 원까지 입력할 수 있지만 공제 한도를 넘은 금액은 환급액에 반영되지 않습니다.</p>
+      <p class="mt-2 text-[15px]">연금저축에 600만 원을 넘겨 넣어도 공제는 600만 원까지만 됩니다. 나머지 공제 한도는 IRP로만 채울 수 있습니다.</p>
+      <p class="mt-2 text-[15px]">DC형 퇴직연금의 본인 추가납입액도 합산 1,800만 원 납입한도에 포함됩니다.</p>
     </div>
   </Fragment>
 
@@ -61,7 +67,13 @@ const result = pensionCredit(initial.pension * 10_000, initial.irp * 10_000, ini
     </div>
     <dl class="mt-7 space-y-4 sm:text-lg">
       <ResultRow label="세액공제 인정 금액" name="credited" value={format(result.credited)} />
-      <ResultRow label="추가 납입 가능 금액" name="remaining" value={format(result.remaining)} />
+      <ResultRow label="세액공제 한도까지 남은 납입액" name="remaining" value={format(result.remaining)} />
+      <ResultRow
+        label="전체 연간 납입한도(1,800만 원)까지 남은 금액"
+        name="depositRoom"
+        value={format(result.depositRoom)}
+        divider
+      />
     </dl>
     <p data-out="message" class="mt-6 border-t border-[#c6d9f5] pt-5 leading-relaxed text-body">
       {remainingMessage(result, format)}
@@ -96,10 +108,23 @@ const result = pensionCredit(initial.pension * 10_000, initial.irp * 10_000, ini
   bindCalculator(({ pension, irp }, form) => {
     const rate = Number(new FormData(form).get('rate'));
     const r = pensionCredit(pension! * 10_000, irp! * 10_000, rate);
+    if (r.overDeposit) {
+      setOut(
+        'warning',
+        `연금저축과 IRP 납입액 합계가 ${format((pension! + irp!) * 10_000)}입니다. 연간 납입한도 1,800만 원 이하로 줄여 주세요.`,
+      );
+      for (const name of ['total', 'credited', 'remaining', 'depositRoom']) setOut(name, '-');
+      setOut('totalWon', '납입한도를 넘어 계산하지 않았습니다.');
+      setOut('message', '납입액을 줄이면 결과가 다시 계산됩니다.');
+      outEl('bar').style.width = '0%';
+      return;
+    }
+    setOut('warning', '');
     setOut('total', format(r.refund));
     setOut('totalWon', formatWon(r.refund));
     setOut('credited', format(r.credited));
     setOut('remaining', format(r.remaining));
+    setOut('depositRoom', format(r.depositRoom));
     setOut('message', remainingMessage(r, format));
     outEl('bar').style.width = `${(r.credited / PENSION_TOTAL_LIMIT) * 100}%`;
   });

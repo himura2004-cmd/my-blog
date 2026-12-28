@@ -7,10 +7,15 @@ import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
 import { formatKorean } from '@/lib/format';
 import { overseasStockTax, zeroTaxMessage } from '@/lib/tax';
 
-const initial = { gain: 1000, loss: 0, expense: 0 };
+const initial = { gain: 1000, loss: 0, expense: 0, used: 0 };
 const format = (won: number) => formatKorean(won, 1);
-const result = overseasStockTax(initial.gain * 10_000, initial.loss * 10_000, initial.expense * 10_000);
-const message = zeroTaxMessage(result.net, result.tax);
+const result = overseasStockTax(
+  initial.gain * 10_000,
+  initial.loss * 10_000,
+  initial.expense * 10_000,
+  initial.used * 10_000,
+);
+const message = zeroTaxMessage(result, format);
 ---
 
 <CalculatorLayout
@@ -21,7 +26,7 @@ const message = zeroTaxMessage(result.net, result.tax);
     <CalcField
       id="gain"
       label="연간 실현 수익 합계"
-      hint="올해 판 종목 중 이익이 난 금액만 더합니다."
+      hint="올해 판 종목 중 이익이 난 금액만 더합니다. 타 증권사 해외주식 손실이 있는 경우 총 양도차익에서 먼저 상계(손익통산)한 금액을 입력하세요. 이미 상계한 손실은 아래 손실 칸에 다시 넣지 않습니다."
       unit="만 원"
       value={initial.gain}
       min={0}
@@ -53,6 +58,17 @@ const message = zeroTaxMessage(result.net, result.tax);
       sliderMax={500}
       optional
     />
+    <CalcField
+      id="used"
+      label="다른 주식에서 이미 사용한 기본공제 금액"
+      hint="타 증권사 해외주식이나 국내 과세주식에 올해 쓴 기본공제입니다. 없으면 0으로 둡니다. (최대 250만 원)"
+      unit="만 원"
+      value={initial.used}
+      min={0}
+      max={250}
+      sliderMax={250}
+      optional
+    />
   </Fragment>
 
   <Fragment slot="result">
@@ -66,6 +82,7 @@ const message = zeroTaxMessage(result.net, result.tax);
     </p>
     <dl class="mt-8 space-y-4 sm:text-lg">
       <ResultRow label="손익통산 후 순양도차익" name="net" value={format(result.net)} />
+      <ResultRow label="적용되는 기본공제" name="deduction" value={format(result.deduction)} />
       <ResultRow label="과세표준 (기본공제 후)" name="taxBase" value={format(result.taxBase)} />
       <ResultRow label="세후 순수익" name="afterTax" value={format(result.afterTax)} divider />
     </dl>
@@ -73,7 +90,7 @@ const message = zeroTaxMessage(result.net, result.tax);
 
   <CalcNotes>
     <li>순양도차익은 실현 수익에서 실현 손실과 필요경비를 뺀 금액입니다.</li>
-    <li>순양도차익에서 연간 기본공제 250만 원을 뺀 금액이 과세표준입니다.</li>
+    <li>순양도차익에서 남은 기본공제(250만 원 − 이미 사용한 금액)를 뺀 금액이 과세표준입니다.</li>
     <li>세율은 22% 단일세율(양도소득세 20% + 지방소득세 2%)을 적용합니다.</li>
     <li>기본공제는 국내 과세 대상 주식과 해외주식을 합쳐 1년에 한 번만 받을 수 있습니다.</li>
     <li>금액은 원화 기준입니다. 환율은 매수·매도 결제일에 맞춰 각각 적용되므로 증권사가 제공하는 양도소득 자료를 사용하세요.</li>
@@ -97,12 +114,13 @@ const message = zeroTaxMessage(result.net, result.tax);
 
   const format = (won: number) => formatKorean(won, 1);
 
-  bindCalculator(({ gain, loss, expense }) => {
-    const r = overseasStockTax(gain! * 10_000, loss! * 10_000, expense! * 10_000);
-    const message = zeroTaxMessage(r.net, r.tax);
+  bindCalculator(({ gain, loss, expense, used }) => {
+    const r = overseasStockTax(gain! * 10_000, loss! * 10_000, expense! * 10_000, used! * 10_000);
+    const message = zeroTaxMessage(r, format);
     setOut('total', format(r.tax));
     setOut('totalWon', formatWon(r.tax));
     setOut('net', format(r.net));
+    setOut('deduction', format(r.deduction));
     setOut('taxBase', format(r.taxBase));
     setOut('afterTax', format(r.afterTax));
     setOut('message', message);

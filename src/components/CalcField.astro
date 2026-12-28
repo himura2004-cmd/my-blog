@@ -18,6 +18,7 @@ interface Props {
 const { id, label, unit, value, min, max, sliderMax, step = 1, hint, integer, optional } = Astro.props;
 ---
 
+{/* 아이폰의 decimal 키패드에는 빼기 부호가 없어 음수를 받는 칸에는 쓰지 않습니다. */}
 <div data-field={id} data-integer={integer} data-optional={optional}>
   <label for={id} class="block font-semibold text-ink">{label}</label>
   {hint && <p id={`${id}-hint`} class="mt-1 text-sm leading-relaxed text-sub">{hint}</p>}
@@ -27,7 +28,7 @@ const { id, label, unit, value, min, max, sliderMax, step = 1, hint, integer, op
     <input
       id={id}
       type="number"
-      inputmode="decimal"
+      inputmode={min < 0 ? undefined : 'decimal'}
       value={value}
       min={min}
       max={max}
