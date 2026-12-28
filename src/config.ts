@@ -8,6 +8,8 @@ export const SITE = {
   /** 문의·개인정보처리방침 페이지에 공개됩니다. */
   email: 'himura2004@gmail.com',
   ogImage: '/og-default.png',
+  /** 구글 애널리틱스(GA4) 측정 ID */
+  gaId: 'G-NLSK66FRE1',
 };
 
 export const CATEGORIES = {
