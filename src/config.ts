@@ -13,24 +13,30 @@ export const SITE = {
   gaId: 'G-NLSK66FRE1',
 };
 
-/** calculator는 글 하단 '함께 읽으면 좋은 글'에 붙일 계산기 주소입니다. (CALCULATORS의 href) */
+/**
+ * featured: 카테고리 페이지 맨 위에 보여 줄 대표 글 (src/content/posts의 파일 이름)
+ * calculator: 카테고리 페이지와 글 하단에 붙일 계산기 주소 (CALCULATORS의 href)
+ */
 export const CATEGORIES = {
   'us-etf': {
     name: '미국 ETF',
     description: '미국 상장 ETF의 구조와 비용, 투자 방법을 비교합니다.',
     badge: 'bg-blue-50 text-blue-700',
+    featured: 'sp500-etf-spy-ivv-voo',
     calculator: '/calculators/compound',
   },
   pension: {
     name: '연금·은퇴',
     description: '연금저축, IRP, 국민연금으로 노후 현금흐름을 준비하는 방법을 다룹니다.',
     badge: 'bg-emerald-50 text-emerald-800',
+    featured: 'pension-irp-isa-comparison-2026',
     calculator: '/calculators/pension-tax-credit',
   },
   tax: {
     name: '절세·세금',
     description: '투자와 일상에서 꼭 알아야 할 세금과 공제 제도를 정리합니다.',
     badge: 'bg-amber-50 text-amber-800',
+    featured: 'domestic-listed-us-etf-vs-direct-tax',
     calculator: '/calculators/overseas-stock-tax',
   },
 } as const;
@@ -49,6 +55,7 @@ export const FOOTER_LINKS = [
   { label: '소개', href: '/about' },
   { label: '문의', href: '/contact' },
   { label: '개인정보처리방침', href: '/privacy' },
+  { label: '이용약관', href: '/terms' },
 ];
 
 /** 첫 화면과 금융 계산기 메뉴에 카드로 표시됩니다. */

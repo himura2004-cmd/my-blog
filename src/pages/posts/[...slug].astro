@@ -21,6 +21,8 @@ const { data } = post;
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
 const category = CATEGORIES[data.category];
+// 고친 적이 없는 글은 작성일을 최종 수정일로 보여 줍니다.
+const modified = data.updatedDate ?? data.pubDate;
 const categoryHref = `/category/${data.category}`;
 ---
 
@@ -53,14 +55,9 @@ const categoryHref = `/category/${data.category}`;
         <span>
           최초 작성일: <time datetime={data.pubDate.toISOString().slice(0, 10)}>{formatDate(data.pubDate)}</time>
         </span>
-        {
-          data.updatedDate && (
-            <span>
-              최종 수정일:{' '}
-              <time datetime={data.updatedDate.toISOString().slice(0, 10)}>{formatDate(data.updatedDate)}</time>
-            </span>
-          )
-        }
+        <span>
+          최종 수정일: <time datetime={modified.toISOString().slice(0, 10)}>{formatDate(modified)}</time>
+        </span>
         <span>읽는 시간 약 {readingMinutes(post.body)}분</span>
       </p>
     </header>
