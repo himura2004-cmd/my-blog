@@ -6,16 +6,17 @@ export const PENSION_DEPOSIT_LIMIT = 18_000_000;
 export const OVERSEAS_DEDUCTION = 2_500_000;
 export const OVERSEAS_TAX_PERCENT = 22;
 
-/** 연금저축·IRP 세액공제 */
-export function pensionCredit(pension: number, irp: number, ratePercent: number) {
+/** 연금저축·IRP 세액공제. dc는 DC형 퇴직연금에 본인이 추가로 넣은 금액이며 IRP와 같은 한도를 씁니다. */
+export function pensionCredit(pension: number, irp: number, dc: number, ratePercent: number) {
+  const deposit = pension + irp + dc;
   const pensionCredited = Math.min(pension, PENSION_LIMIT);
-  const credited = Math.min(pensionCredited + irp, PENSION_TOTAL_LIMIT);
-  const depositRoom = Math.max(0, PENSION_DEPOSIT_LIMIT - pension - irp);
+  const credited = Math.min(pensionCredited + irp + dc, PENSION_TOTAL_LIMIT);
+  const depositRoom = Math.max(0, PENSION_DEPOSIT_LIMIT - deposit);
   // 공제 한도가 남았어도 납입한도를 넘겨 넣을 수는 없습니다.
   const remaining = Math.min(PENSION_TOTAL_LIMIT - credited, depositRoom);
   return {
     /** 납입액 합계가 연간 납입한도를 넘었는지 */
-    overDeposit: pension + irp > PENSION_DEPOSIT_LIMIT,
+    overDeposit: deposit > PENSION_DEPOSIT_LIMIT,
     /** 연간 납입한도까지 남은 금액 */
     depositRoom,
     /** 세액공제 인정 금액 */
@@ -58,7 +59,7 @@ export function remainingMessage(r: ReturnType<typeof pensionCredit>, format: (w
   }
   const where =
     r.remainingInPension === 0
-      ? '연금저축 한도 600만 원은 채웠으니 IRP에 넣어야 공제됩니다.'
+      ? '연금저축 한도 600만 원은 채웠으니 IRP나 DC형 퇴직연금에 넣어야 공제됩니다.'
       : r.remainingInPension < r.remaining
         ? `이 중 연금저축으로는 ${format(r.remainingInPension)}까지만 공제됩니다.`
         : '연금저축과 IRP 어디에 넣어도 공제됩니다.';
