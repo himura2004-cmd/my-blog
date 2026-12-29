@@ -1,0 +1,48 @@
+---
+/** 글 하단의 '함께 읽으면 좋은 글'. 같은 카테고리 글을 먼저 고르고, 카테고리에 맞는 계산기를 하나 붙입니다. */
+import type { CollectionEntry } from 'astro:content';
+import { CALCULATORS, CATEGORIES } from '@/config';
+import { getRelatedPosts } from '@/lib/posts';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+const { post } = Astro.props;
+const related = await getRelatedPosts(post);
+const calculator = CALCULATORS.find(({ href }) => href === CATEGORIES[post.data.category].calculator);
+---
+
+<section class="mt-14 border-t border-line pt-10" aria-labelledby="related">
+  <h2 id="related" class="text-2xl font-bold tracking-tight text-ink">함께 읽으면 좋은 글</h2>
+  <ul class="mt-6 space-y-3">
+    {
+      related.map(({ id, data }) => (
+        <li>
+          <a
+            href={`/posts/${id}`}
+            class="group block rounded-2xl border border-line px-5 py-4 transition-colors hover:border-brand sm:px-6"
+          >
+            <span class="text-sm font-semibold text-sub">{CATEGORIES[data.category].name}</span>
+            <span class="mt-1 block leading-snug font-bold text-ink group-hover:text-brand sm:text-lg">
+              {data.title}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+    {
+      calculator && (
+        <li>
+          <a
+            href={calculator.href}
+            class="group block rounded-2xl bg-brand-soft px-5 py-4 transition-colors hover:bg-[#d9e8fc] sm:px-6"
+          >
+            <span class="text-sm font-semibold text-brand">금융 계산기</span>
+            <span class="mt-1 block leading-snug font-bold text-ink sm:text-lg">{calculator.title}</span>
+            <span class="mt-1 block text-[15px] leading-relaxed text-body">{calculator.description}</span>
+          </a>
+        </li>
+      )
+    }
+  </ul>
+</section>

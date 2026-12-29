@@ -4,8 +4,9 @@ import type { InferGetStaticPropsType } from 'astro';
 import AdSlot from '@/components/AdSlot.astro';
 import AuthorComment from '@/components/AuthorComment.astro';
 import PostBody from '@/components/PostBody.astro';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
-import { CATEGORIES } from '@/config';
+import { CATEGORIES, SITE } from '@/config';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { formatDate, getPosts, readingMinutes } from '@/lib/posts';
 
@@ -48,8 +49,18 @@ const categoryHref = `/category/${data.category}`;
       </h1>
       <p class="mt-4 text-lg leading-relaxed text-sub">{data.description}</p>
       <p class="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-b border-line pb-8 text-[15px] text-sub">
-        <time datetime={data.pubDate.toISOString().slice(0, 10)}>{formatDate(data.pubDate)}</time>
-        {data.updatedDate && <span>{formatDate(data.updatedDate)} 수정</span>}
+        <span>작성자: <a href="/about" class="underline-offset-4 hover:text-ink hover:underline">{SITE.author}</a></span>
+        <span>
+          최초 작성일: <time datetime={data.pubDate.toISOString().slice(0, 10)}>{formatDate(data.pubDate)}</time>
+        </span>
+        {
+          data.updatedDate && (
+            <span>
+              최종 수정일:{' '}
+              <time datetime={data.updatedDate.toISOString().slice(0, 10)}>{formatDate(data.updatedDate)}</time>
+            </span>
+          )
+        }
         <span>읽는 시간 약 {readingMinutes(post.body)}분</span>
       </p>
     </header>
@@ -91,7 +102,9 @@ const categoryHref = `/category/${data.category}`;
       {data.authorComment?.length ? <AuthorComment lines={data.authorComment} /> : null}
       <AdSlot position="bottom" />
 
-      <p class="mt-14 border-t border-line pt-8">
+      <RelatedPosts post={post} />
+
+      <p class="mt-8">
         <a href={categoryHref} class="font-semibold text-brand underline-offset-4 hover:underline">
           {category.name} 글 더 보기
         </a>

@@ -126,6 +126,18 @@
   .table-wrap {
     @apply my-9 overflow-x-auto rounded-2xl border border-line;
   }
+  /* 표 안내 문구는 좁은 화면에서만 보입니다. */
+  .prose .table-hint {
+    @apply hidden;
+  }
+  @media (max-width: 768px) {
+    .prose .table-hint {
+      @apply mt-9 mb-2 block text-center text-[13px] leading-normal font-medium text-sub;
+    }
+    .table-hint:not([hidden]) + .table-wrap {
+      margin-top: 0;
+    }
+  }
   .table-wrap table {
     /* PC에서는 줄바꿈해 한 화면에 담고, 좁은 화면에서는 옆으로 밀어 봅니다. */
     @apply w-full min-w-max border-collapse md:min-w-0 text-left text-[15px] leading-normal tabular-nums sm:text-base;

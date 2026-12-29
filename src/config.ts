@@ -4,7 +4,8 @@ export const SITE = {
   url: 'https://krmoneynote.com',
   title: '차곡차곡 머니노트',
   description: '미국 ETF, 연금, 절세를 직접 공부하고 계산해 보며 정리하는 1인 경제 블로그입니다.',
-  author: '운영자',
+  /** 글쓴이 표시, 구조화 데이터, 소개 페이지에 쓰는 필명입니다. */
+  author: '차곡차곡 부를 공부하는 투자자',
   /** 문의·개인정보처리방침 페이지에 공개됩니다. */
   email: 'himura2004@gmail.com',
   ogImage: '/og-default.png',
@@ -12,21 +13,25 @@ export const SITE = {
   gaId: 'G-NLSK66FRE1',
 };
 
+/** calculator는 글 하단 '함께 읽으면 좋은 글'에 붙일 계산기 주소입니다. (CALCULATORS의 href) */
 export const CATEGORIES = {
   'us-etf': {
     name: '미국 ETF',
     description: '미국 상장 ETF의 구조와 비용, 투자 방법을 비교합니다.',
     badge: 'bg-blue-50 text-blue-700',
+    calculator: '/calculators/compound',
   },
   pension: {
     name: '연금·은퇴',
     description: '연금저축, IRP, 국민연금으로 노후 현금흐름을 준비하는 방법을 다룹니다.',
     badge: 'bg-emerald-50 text-emerald-800',
+    calculator: '/calculators/pension-tax-credit',
   },
   tax: {
     name: '절세·세금',
     description: '투자와 일상에서 꼭 알아야 할 세금과 공제 제도를 정리합니다.',
     badge: 'bg-amber-50 text-amber-800',
+    calculator: '/calculators/overseas-stock-tax',
   },
 } as const;
 
