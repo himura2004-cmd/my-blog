@@ -7,6 +7,8 @@ interface Props {
   description?: string;
   ogImage?: string;
   article?: { published: Date; updated?: Date; section: string };
+  /** 계산기 페이지의 이름. 넣으면 WebApplication 구조화 데이터를 추가합니다. */
+  appName?: string;
   /** 현재 주소와 다른 메뉴를 활성화할 때 사용합니다. (예: 글 상세 → 카테고리) */
   activeNav?: string;
   noindex?: boolean;
@@ -17,6 +19,7 @@ const {
   description = SITE.description,
   ogImage = SITE.ogImage,
   article,
+  appName,
   activeNav,
   noindex = false,
 } = Astro.props;
@@ -54,6 +57,20 @@ const jsonLd = article
       url: new URL('/', Astro.site).href,
       inLanguage: 'ko-KR',
     };
+const appJsonLd = appName && {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: appName,
+  description,
+  url: canonical,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'All',
+  browserRequirements: 'Requires JavaScript',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+  author,
+  inLanguage: 'ko-KR',
+};
 ---
 
 <!doctype html>
@@ -107,11 +124,15 @@ gtag('config', '${SITE.gaId}');`}
         </>
       )
     }
-    <script
-      is:inline
-      type="application/ld+json"
-      set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
-    />
+    {
+      [jsonLd, appJsonLd].filter(Boolean).map((data) => (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(data).replace(/</g, '\\u003c')}
+        />
+      ))
+    }
 
     {
       /* 애드센스 승인 신청 시 아래 주석을 풀고 게시자 ID를 넣으세요.

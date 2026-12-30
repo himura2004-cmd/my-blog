@@ -7,6 +7,12 @@
  */
 import AdSlot from './AdSlot.astro';
 
+interface Props {
+  /** false면 중간 광고 자리를 넣지 않습니다. (계산기 해설) */
+  ads?: boolean;
+}
+const { ads = true } = Astro.props;
+
 const hint = '<p class="table-hint" aria-hidden="true">← 표를 좌우로 밀어 전체 내용을 확인하세요 →</p>';
 
 const html = (await Astro.slots.render('default'))
@@ -15,7 +21,7 @@ const html = (await Astro.slots.render('default'))
 
 // 각주 영역이 자동으로 만드는 제목은 제외합니다.
 const headings = [...html.matchAll(/<h2(?![^>]*footnote-label)[\s>]/g)].map((m) => m.index);
-const splitAt = headings.length >= 2 ? headings[Math.floor(headings.length / 2)]! : html.length;
+const splitAt = ads && headings.length >= 2 ? headings[Math.floor(headings.length / 2)]! : html.length;
 ---
 
 <div class="prose">

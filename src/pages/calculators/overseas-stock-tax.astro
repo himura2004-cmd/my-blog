@@ -1,6 +1,5 @@
 ---
 import CalcField from '@/components/CalcField.astro';
-import CalcNotes from '@/components/CalcNotes.astro';
 import ResultRow from '@/components/ResultRow.astro';
 import ResultTotal from '@/components/ResultTotal.astro';
 import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
@@ -16,11 +15,15 @@ const result = overseasStockTax(
   initial.used * 10_000,
 );
 const message = zeroTaxMessage(result, format);
+
+// 하단 해설의 예시 표. 계산기와 같은 함수를 써서 숫자가 어긋나지 않게 합니다.
+const scenarios = [300, 500, 1000, 3000].map((man) => overseasStockTax(man * 10_000, 0, 0));
 ---
 
 <CalculatorLayout
   title="해외주식 양도소득세 계산기"
-  description="한 해 동안 실현한 수익과 손실, 필요경비를 넣으면 기본공제를 뺀 과세표준과 예상 세금을 바로 계산해 줍니다."
+  seoTitle="해외주식 양도소득세 계산기: 손익통산·250만 원 공제 후 예상 세금"
+  description="한 해 동안 실현한 수익과 손실, 필요경비, 이미 쓴 기본공제를 넣으면 250만 원 공제 후 과세표준과 예상 세금(22%), 세후 순수익을 계산합니다. 차익 금액별 세금 표도 확인하세요."
 >
   <Fragment slot="form">
     <CalcField
@@ -88,23 +91,61 @@ const message = zeroTaxMessage(result, format);
     </dl>
   </Fragment>
 
-  <CalcNotes>
-    <li>순양도차익은 실현 수익에서 실현 손실과 필요경비를 뺀 금액입니다.</li>
-    <li>순양도차익에서 남은 기본공제(250만 원 − 이미 사용한 금액)를 뺀 금액이 과세표준입니다.</li>
-    <li>세율은 22% 단일세율(양도소득세 20% + 지방소득세 2%)을 적용합니다.</li>
-    <li>기본공제는 국내 과세 대상 주식과 해외주식을 합쳐 1년에 한 번만 받을 수 있습니다.</li>
-    <li>금액은 원화 기준입니다. 환율은 매수·매도 결제일에 맞춰 각각 적용되므로 증권사가 제공하는 양도소득 자료를 사용하세요.</li>
-    <li>배당소득세와 국내시장 복귀계좌(RIA) 같은 별도 감면은 반영하지 않습니다.</li>
-    <li>2026년에 판 주식의 양도소득세는 2027년 5월에 신고·납부합니다.</li>
-    <li>
-      2026년 12월 기준이며, <strong>실제 세액은 개인 상황에 따라 달라질 수 있습니다.</strong> 신고 전에{' '}
-      <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=8800" rel="noopener">국세청 안내</a>를 확인해 주세요.
-    </li>
-    <li>
-      연말 매도 마감일과 절세 방법은{' '}
-      <a href="/posts/overseas-stock-capital-gains-tax">해외주식 양도소득세 총정리</a>에 정리했습니다.
-    </li>
-  </CalcNotes>
+  <Fragment slot="guide">
+    <h2 id="examples">양도차익별로 세금을 얼마나 낼까</h2>
+    <p>기본공제 250만 원을 다른 곳에 쓰지 않았다고 가정한 금액입니다.</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">연간 순양도차익</th>
+          <th scope="col">과세표준</th>
+          <th scope="col">예상 세액(22%)</th>
+          <th scope="col">세후 순수익</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          scenarios.map(({ net, taxBase, tax, afterTax }) => (
+            <tr>
+              <td>{format(net)}</td>
+              <td>{format(taxBase)}</td>
+              <td><strong>{format(tax)}</strong></td>
+              <td>{format(afterTax)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <h2 id="assumptions">계산 공식과 가정</h2>
+    <blockquote><p><strong>세금 = (실현 수익 − 실현 손실 − 필요경비 − 남은 기본공제) × 22%</strong></p></blockquote>
+    <ul>
+      <li>22%는 양도소득세 20%에 지방소득세 2%를 더한 단일세율입니다.</li>
+      <li>기본공제 250만 원은 국내 과세 대상 주식과 해외주식을 합쳐 1년에 한 번만 받습니다. 이미 쓴 금액은 빼고 계산합니다.</li>
+      <li>금액은 원화 기준입니다. 환율은 매수·매도 결제일에 맞춰 각각 적용되므로 증권사가 제공하는 양도소득 자료를 사용하세요.</li>
+      <li><strong>반영하지 않는 것:</strong> 환율 계산, 배당소득세, 신고 지연 가산세, 국내시장 복귀계좌(RIA) 같은 별도 감면</li>
+      <li>
+        2026년 12월 기준이며, <strong>실제 세액은 개인 상황에 따라 달라질 수 있습니다.</strong> 신고 전에{' '}
+        <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=8800" rel="noopener">국세청 안내</a>를 확인해 주세요.
+      </li>
+    </ul>
+
+    <h2 id="faq">자주 묻는 질문</h2>
+    <h3>해외주식으로 500만 원을 벌면 세금은 얼마인가요?</h3>
+    <p>250만 원을 뺀 나머지 250만 원에 22%를 곱해 {format(scenarios[1]!.tax)}입니다.</p>
+    <h3>손해 본 종목이 있으면 세금이 줄어드나요?</h3>
+    <p>네. 같은 해에 팔아 확정한 손실은 이익에서 뺍니다. 팔지 않은 평가 손실은 해당하지 않습니다. 남은 손실을 다음 해로 넘길 수도 없습니다.</p>
+    <h3>수익이 250만 원 이하면 신고하지 않아도 되나요?</h3>
+    <p>낼 세금은 없지만 국세청은 양도소득이 생겼다면 신고 대상이라고 안내합니다. 2026년에 판 주식은 2027년 5월에 신고합니다.</p>
+    <h3>국내에 상장된 미국 ETF도 이 계산기로 계산하나요?</h3>
+    <p>아니요. 국내 상장 해외 ETF의 매매 차익에는 양도소득세가 아니라 배당소득세가 붙습니다.</p>
+
+    <h2 id="more">함께 보면 좋은 글</h2>
+    <ul>
+      <li><a href="/posts/overseas-stock-capital-gains-tax">해외주식 양도소득세 총정리</a>: 연말 매도 마감일과 절세 방법</li>
+      <li><a href="/posts/domestic-listed-us-etf-vs-direct-tax">국내 상장 미국 ETF vs 미국 직투 세금 비교</a>: 계좌별 유리한 선택</li>
+    </ul>
+  </Fragment>
 </CalculatorLayout>
 
 <script>

@@ -1,6 +1,5 @@
 ---
 import CalcField from '@/components/CalcField.astro';
-import CalcNotes from '@/components/CalcNotes.astro';
 import ResultRow from '@/components/ResultRow.astro';
 import ResultTotal from '@/components/ResultTotal.astro';
 import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
@@ -13,11 +12,23 @@ const initial = { monthly: 50, years: 20, rate: 7 };
 const rows = compoundByYear(initial.monthly * 10_000, initial.years, initial.rate);
 const last = rows.at(-1)!;
 const share = principalShare(last);
+
+// 하단 해설의 예시 표. 계산기와 같은 함수를 써서 숫자가 어긋나지 않게 합니다.
+const at = (man: number, years: number, rate: number) =>
+  compoundByYear(man * 10_000, years, rate).at(-1)!;
+const scenarios = [
+  { years: 10, rate: 8 },
+  { years: 20, rate: 8 },
+  { years: 30, rate: 8 },
+  { years: 10, rate: -10 },
+].map((s) => ({ ...s, half: at(50, s.years, s.rate), full: at(100, s.years, s.rate) }));
+const example = scenarios[1]!.half;
 ---
 
 <CalculatorLayout
   title="미국 ETF 적립식 복리 계산기"
-  description="월 적립액, 투자 기간, 예상 연수익률을 넣으면 최종 자산과 원금, 수익금을 바로 계산해 줍니다."
+  seoTitle="미국 ETF 적립식 복리 계산기: 월 적립액·기간별 최종 자산과 수익금"
+  description="월 적립액, 투자 기간, 예상 연수익률(-50~50%)을 넣으면 최종 자산과 원금, 수익금, 연도별 자산 변화를 계산합니다. 월 50만·100만 원을 10~30년 모았을 때의 예시 표도 확인하세요."
 >
   <Fragment slot="form">
     <CalcField id="monthly" label="월 적립액" unit="만 원" value={initial.monthly} min={1} max={10000} sliderMax={500} />
@@ -72,12 +83,60 @@ const share = principalShare(last);
     </div>
   </section>
 
-  <CalcNotes>
-    <li>매월 말에 같은 금액을 적립하고, 수익은 모두 재투자한다고 가정합니다.</li>
-    <li>연 수익률은 연환산 실효수익률 기준으로 월 환산(월이율 = (1+연수익률)^(1/12)-1)하여 계산합니다.</li>
-    <li>세금, 매매 수수료, 환율 변동, 물가 상승은 반영하지 않습니다.</li>
-    <li>실제 수익률은 해마다 크게 달라지며 원금 손실이 생길 수 있습니다.</li>
-  </CalcNotes>
+  <Fragment slot="guide">
+    <h2 id="examples">월 50만 원·100만 원을 모으면 얼마가 될까</h2>
+    <p>연 8%로 꾸준히 올랐을 때와 해마다 10%씩 떨어졌을 때를 비교했습니다. 8%는 계산을 위한 가정이며 예상 수익률이 아닙니다.</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">기간(연수익률)</th>
+          <th scope="col">월 50만 원: 원금</th>
+          <th scope="col">월 50만 원: 최종 자산</th>
+          <th scope="col">월 100만 원: 원금</th>
+          <th scope="col">월 100만 원: 최종 자산</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          scenarios.map(({ years, rate, half, full }) => (
+            <tr>
+              <td>{years}년({rate}%)</td>
+              <td>{formatKorean(half.principal)}</td>
+              <td><strong>{formatKorean(half.total)}</strong></td>
+              <td>{formatKorean(full.principal)}</td>
+              <td><strong>{formatKorean(full.total)}</strong></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <h2 id="assumptions">계산 공식과 가정</h2>
+    <blockquote><p><strong>이번 달 자산 = 지난달 자산 × (1 + 월수익률) + 월 적립액</strong></p></blockquote>
+    <ul>
+      <li>월수익률은 (1 + 연수익률)^(1/12) − 1입니다. 연수익률을 12로 나누지 않고, 1년 동안 복리로 불렸을 때 입력한 연수익률이 되도록 바꾼 값입니다.</li>
+      <li>매월 말에 같은 금액을 넣고, 수익은 모두 재투자한다고 가정합니다.</li>
+      <li><strong>반영하지 않는 것:</strong> ETF 보수, 매매 수수료, 환율 변동, 배당소득세, 양도소득세, 물가 상승</li>
+      <li>실제 수익률은 해마다 크게 달라지며 원금 손실이 생길 수 있습니다.</li>
+    </ul>
+
+    <h2 id="faq">자주 묻는 질문</h2>
+    <h3>월 50만 원씩 20년 모으면 얼마인가요?</h3>
+    <p>연 8%를 가정하면 원금 {formatKorean(example.principal)}이 약 {formatKorean(example.total)}이 됩니다. 세금과 비용을 빼기 전 금액입니다.</p>
+    <h3>연수익률은 몇 %로 넣어야 하나요?</h3>
+    <p>정답은 없습니다. 한 가지 숫자만 믿기보다 낮은 값과 높은 값을 함께 넣어 범위로 보세요. 마이너스 수익률도 -50%까지 입력할 수 있습니다.</p>
+    <h3>ETF 보수는 어떻게 반영하나요?</h3>
+    <p>예상 연수익률에서 연 보수를 빼고 넣으면 비슷하게 계산됩니다. 수익률 8%, 보수 0.2%라면 7.8%를 입력하세요.</p>
+    <h3>처음에 넣은 목돈도 함께 계산되나요?</h3>
+    <p>아니요. 매달 같은 금액을 넣는 적립식만 계산합니다.</p>
+
+    <h2 id="more">함께 보면 좋은 글</h2>
+    <ul>
+      <li><a href="/posts/sp500-etf-spy-ivv-voo">SPY, IVV, VOO 비교</a>: 같은 S&P 500 ETF의 보수 차이</li>
+      <li><a href="/posts/sp500-vs-total-market-voo-vs-vti">VOO vs VTI 비교</a>: 장기 적립식 투자 선택 기준</li>
+      <li><a href="/posts/domestic-listed-us-etf-vs-direct-tax">국내 상장 미국 ETF vs 미국 직투 세금 비교</a>: 이 계산에 빠진 세금</li>
+    </ul>
+  </Fragment>
 </CalculatorLayout>
 
 <script>
