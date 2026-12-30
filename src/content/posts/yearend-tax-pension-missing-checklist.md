@@ -140,7 +140,7 @@ authorComment:
 - [대한민국 정책브리핑: 올해 달라진 연말정산 혜택(2026년 12월 16일)](https://www.korea.kr/news/policyNewsView.do?newsId=148978036) - 2027년 1월 15일 간소화 서비스 개통
 - [국세청: 연말정산 간소화 자료 일괄제공 서비스 안내](https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&nttSn=1356610) - 2027년 1월 20일부터 회사에 제공 예정
 - [대한민국 정책브리핑: 연말정산 간소화 서비스 개통(2026년 1월 15일)](https://www.korea.kr/news/policyNewsView.do?newsId=148958025) - 2026년 1월 최종 확정자료 제공 일정
-- [국세상담센터: 연말정산 간소화 자주 묻는 Q&A](https://call.nts.go.kr/call/qna/selectHomeQnaInfo.do?mi=12984&ctgId=CTG11611) - 연금저축·퇴직연금은 본인 명의만 공제
+- [국세청: 근로소득세액공제·연금계좌 세액공제 안내](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875)
 - [국가법령정보센터: 소득세법 제59조의3(연금계좌세액공제)](https://www.law.go.kr/법령/소득세법/제59조의3) - 공제 한도, 계좌 이전 금액 제외
 - [국가법령정보센터: 소득세법 시행령 제118조의2(연금계좌세액공제)](https://www.law.go.kr/법령/소득세법시행령/제118조의2) - 연금납입확인서 제출, ISA 전환 60일 기준
 - [국가법령정보센터: 소득세법 시행령 제118조의3(납입금 전환 특례)](https://www.law.go.kr/법령/소득세법시행령/제118조의3)
