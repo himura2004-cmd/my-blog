@@ -135,10 +135,15 @@ gtag('config', '${SITE.gaId}');`}
     }
 
     {
-      /* 애드센스 승인 신청 시 아래 주석을 풀고 게시자 ID를 넣으세요.
-      <script is:inline async crossorigin="anonymous"
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"></script>
-      */
+      /* 구글 애드센스 소유권 확인 및 광고 코드. 지우면 소유권 확인이 풀립니다. GA4처럼 빌드 결과에만 넣습니다. */
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4242836979947088"
+          crossorigin="anonymous"
+        />
+      )
     }
   </head>
   <body class="flex min-h-dvh flex-col">
