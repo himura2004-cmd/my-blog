@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "check:links": "node scripts/check-internal-links.mjs",
+    "build": "npm run check:links && astro build",
     "preview": "astro preview"
   },
   "dependencies": {
