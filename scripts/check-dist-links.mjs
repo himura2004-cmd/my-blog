@@ -51,8 +51,8 @@ let checked = 0;
 const broken = new Set();
 for (const [file, { html }] of pages) {
   const base = new URL(toRoute(file), origin);
-  for (const match of html.matchAll(/<a\b[^>]*?\shref=(?:"([^"]*)"|'([^']*)')/gi)) {
-    const href = unescape(match[1] ?? match[2]);
+  for (const match of html.matchAll(/<a\b[^>]*?\shref=(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)) {
+    const href = unescape(match[1] ?? match[2] ?? match[3]);
     const url = URL.canParse(href, base) ? new URL(href, base) : null;
     if (url?.origin !== origin) continue;
     checked += 1;

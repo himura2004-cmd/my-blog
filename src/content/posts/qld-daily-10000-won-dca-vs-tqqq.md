@@ -189,10 +189,10 @@ QLD와 TQQQ 중 하나가 정답이라는 뜻은 아닙니다. 사기 전에 세
 - [ProShares: QLD Ultra QQQ 공식 상품 페이지](https://www.proshares.com/our-etfs/leveraged-and-inverse/qld) - 추종 지수, 일일 목표 2배, 보수, NAV, 스왑 보유 내역
 - [ProShares: TQQQ UltraPro QQQ 공식 상품 페이지](https://www.proshares.com/our-etfs/leveraged-and-inverse/tqqq) - 추종 지수, 일일 목표 3배, 보수, 스왑 보유 내역
 - [FINRA: The Lowdown on Leveraged and Inverse Exchange-Traded Products](https://www.finra.org/investors/insights/lowdown-leveraged-and-inverse-exchange-traded-products) - 매일 재조정과 장기 보유 시 수익률 차이
-- [금융위원회: 국내-해외상장 ETF 간 비대칭 규제 해소를 위한 자본시장법 시행령 개정안 국무회의 의결 (2026-04-21)](https://www.fsc.go.kr/no010101/86751) - 레버리지 ETF 사전교육, 기본예탁금 1,000만 원
-- [금융위원회: 연금저축계좌를 통해 수수료가 낮고 장기투자에 적합한 ETF 투자가 가능해집니다 (2017-11-21)](https://www.fsc.go.kr/po010103/72906) - 연금저축의 레버리지·인버스 ETF 제외
-- [전국투자자교육협의회: 요즘 핫한 ETF투자, 연금계좌로 해보는 건 어때?](https://www.kcie.or.kr/mobile/guide/22/27/web_view?series_idx=&content_idx=1204) - 퇴직연금의 레버리지·인버스 ETF 투자 제한
-- [KB증권: 중개형ISA, 일찍 만들수록 유리한 이유 (2025-05-23)](https://m.kbsec.com/go.able?cntntsId=A00000006468&linkcd=ct000&mdCcd=01) - ISA의 해외 상장 ETF 직접 투자 불가
+- 금융위원회: 국내-해외상장 ETF 간 비대칭 규제 해소를 위한 자본시장법 시행령 개정안 국무회의 의결 (2026-04-21) - 레버리지 ETF 사전교육, 기본예탁금 1,000만 원
+- 금융위원회: 연금저축계좌를 통해 수수료가 낮고 장기투자에 적합한 ETF 투자가 가능해집니다 (2017-11-21) - 연금저축의 레버리지·인버스 ETF 제외
+- 전국투자자교육협의회: 요즘 핫한 ETF투자, 연금계좌로 해보는 건 어때? - 퇴직연금의 레버리지·인버스 ETF 투자 제한
+- KB증권: 중개형ISA, 일찍 만들수록 유리한 이유 (2025-05-23) - ISA의 해외 상장 ETF 직접 투자 불가
 - 삼성자산운용: Kodex ETF, 중개형 ISA로 투자하기 (2026년 1월) - 중개형 ISA의 국내 상장 레버리지 ETF 안내
 
 감쇠, 평균 단가, 본전 회복 수익률은 직접 계산했습니다. 보수, 스왑 비용, 세금, 환전 비용은 넣지 않은 단순 계산입니다.
